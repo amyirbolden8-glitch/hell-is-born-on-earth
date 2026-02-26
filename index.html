@@ -1,107 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html>
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hell is born on earth</title>
 <style>
-  html,body { height:100%; margin:0; background:#000; color:#fff; font-family: Arial, Helvetica, sans-serif; overflow:hidden; }
-  .center { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#000; z-index:10; }
-  .intro { font-size: clamp(24px, 6vw, 72px); letter-spacing:2px; text-transform:uppercase; opacity:1; transition: opacity 1s ease; }
-  .slideshow { position:fixed; inset:0; z-index:1; }
-  .slide { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; transition: opacity 1s ease; }
-  .slide.visible { opacity:1; }
-  .skip-button { position:fixed; right:16px; top:16px; z-index:12; background:rgba(0,0,0,0.5); color:#fff; border:1px solid #666; padding:8px 12px; cursor:pointer; border-radius:6px; }
+html,body{margin:0;height:100%;background:black;overflow:hidden;font-family:Arial;color:white;}
+.center{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:black;z-index:10;}
+.intro{font-size:6vw;letter-spacing:3px;opacity:1;transition:opacity 2s ease;}
+.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2s ease;}
+.visible{opacity:1;}
+.glitch{animation:glitch 0.2s infinite;}
+@keyframes glitch{
+  0%{filter:contrast(1) brightness(1);}
+  50%{filter:contrast(1.5) brightness(0.6);}
+  100%{filter:contrast(1) brightness(1);}
+}
 </style>
 </head>
 <body>
+
 <div class="center" id="intro">
-  <div class="intro">the end is near</div>
+<div class="intro glitch">the end is near</div>
 </div>
 
-<button class="skip-button" id="skipBtn" title="Skip slideshow">Skip</button>
+<audio id="bg" autoplay loop>
+  <source src="ambient.wav" type="audio/wav">
+</audio>
 
-<div class="slideshow" id="slideshow">
-  <!-- slides will be injected here -->
-</div>
+<div id="slides"></div>
 
 <script>
-const images = [
-  "IMG_6626.jpeg",
-  "IMG_6629.jpeg",
-  "IMG_6630.jpeg"
-];
+const images=["IMG_6626.jpeg","IMG_6629.jpeg","IMG_6630.jpeg"];
+const intro=document.getElementById("intro");
+const slidesContainer=document.getElementById("slides");
+let slides=[];
 
-const intro = document.getElementById('intro');
-const slideshow = document.getElementById('slideshow');
-const skipBtn = document.getElementById('skipBtn');
-
-let slides = [];
-images.forEach((src, i) => {
-  const div = document.createElement('div');
-  div.className = 'slide';
-  div.style.backgroundImage = 'url("' + encodeURI(src) + '")';
-  slideshow.appendChild(div);
+images.forEach(src=>{
+  let div=document.createElement("div");
+  div.className="slide";
+  div.style.backgroundImage="url('"+src+"')";
+  slidesContainer.appendChild(div);
   slides.push(div);
 });
 
-// Preload images
-images.forEach(src => {
-  const img = new Image();
-  img.src = src;
-});
+let current=-1;
 
-let current = -1;
-let timer = null;
-let started = false;
-
-function showSlide(idx) {
-  slides.forEach((s, i) => {
-    if (i === idx) s.classList.add('visible'); else s.classList.remove('visible');
-  });
+function showNext(){
+  if(current>=0) slides[current].classList.remove("visible");
+  current++;
+  if(current>=slides.length){
+    window.location.href="end.html";
+    return;
+  }
+  slides[current].classList.add("visible");
 }
 
-function startSlideshow() {
-  if (started) return;
-  started = true;
-  // hide intro
-  intro.style.opacity = '0';
-  setTimeout(() => intro.style.display = 'none', 1000);
-  // start with first slide after fade out
-  current = 0;
-  showSlide(current);
-  timer = setInterval(() => {
-    current++;
-    if (current >= slides.length) {
-      clearInterval(timer);
-      // finished slideshow -> "kick out"
-      // redirect to end.html
-      window.location.href = 'end.html';
-      return;
-    }
-    showSlide(current);
-  }, 3000); // change every 3 seconds
-}
-
-// start after 3 seconds (intro duration)
-setTimeout(startSlideshow, 3000);
-
-// Allow Skip
-skipBtn.addEventListener('click', () => {
-  if (timer) clearInterval(timer);
-  window.location.href = 'end.html';
-});
-
-// Also allow clicking anywhere to skip to next (optional)
-// document.body.addEventListener('click', (e) => {
-//   if (!started) return;
-//   current++;
-//   if (current >= slides.length) {
-//     window.location.href = 'end.html';
-//   } else {
-//     showSlide(current);
-//   }
-// });
+setTimeout(()=>{
+  intro.style.opacity="0";
+  setTimeout(()=>intro.style.display="none",2000);
+  showNext();
+  setInterval(showNext,3000);
+},3000);
 </script>
+
 </body>
 </html>
